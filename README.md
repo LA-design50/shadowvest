@@ -3,8 +3,8 @@
 **Confidential token vesting on Ethereum, built on Zama FHE and ERC-7984.**
 The schedule is public and verifiable. The amounts are ciphertext. Only the beneficiary can decrypt their own allocation.
 
-- **Live demo (Sepolia):** https://shadowvest-2yjykoxkk-a431777096-7571s-projects.vercel.app
-- **Why it matters:** see the [comparison page](https://shadowvest-2yjykoxkk-a431777096-7571s-projects.vercel.app/compare/)
+- **Live demo (Sepolia):** https://shadowvest.vercel.app
+- **Why it matters:** see the [comparison page](https://shadowvest.vercel.app/compare/)
 
 > 中文简介：ShadowVest 是基于 Zama 全同态加密与 ERC-7984 保密代币标准的代币解锁（Vesting）工具。
 > 解锁时间表在链上公开可验证，每个钱包锁了多少只是一串 FHE 密文，只有受益人签名后才能解密。
