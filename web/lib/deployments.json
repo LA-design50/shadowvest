@@ -1,0 +1,2154 @@
+{
+ "chainId": 11155111,
+ "contracts": {
+  "MockERC20": {
+   "address": "0x2a3045f8fbfC517f8C249aE1557846dfCE06b369",
+   "abi": [
+    {
+     "inputs": [
+      {
+       "internalType": "string",
+       "name": "name_",
+       "type": "string"
+      },
+      {
+       "internalType": "string",
+       "name": "symbol_",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "constructor"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "allowance",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "needed",
+       "type": "uint256"
+      }
+     ],
+     "name": "ERC20InsufficientAllowance",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "sender",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "balance",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "needed",
+       "type": "uint256"
+      }
+     ],
+     "name": "ERC20InsufficientBalance",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "approver",
+       "type": "address"
+      }
+     ],
+     "name": "ERC20InvalidApprover",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "receiver",
+       "type": "address"
+      }
+     ],
+     "name": "ERC20InvalidReceiver",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "sender",
+       "type": "address"
+      }
+     ],
+     "name": "ERC20InvalidSender",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      }
+     ],
+     "name": "ERC20InvalidSpender",
+     "type": "error"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "owner",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      },
+      {
+       "indexed": false,
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "Approval",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "indexed": false,
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "Transfer",
+     "type": "event"
+    },
+    {
+     "inputs": [],
+     "name": "FAUCET_AMOUNT",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "owner",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      }
+     ],
+     "name": "allowance",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "approve",
+     "outputs": [
+      {
+       "internalType": "bool",
+       "name": "",
+       "type": "bool"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "account",
+       "type": "address"
+      }
+     ],
+     "name": "balanceOf",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "decimals",
+     "outputs": [
+      {
+       "internalType": "uint8",
+       "name": "",
+       "type": "uint8"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "faucet",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "amount",
+       "type": "uint256"
+      }
+     ],
+     "name": "mint",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "name",
+     "outputs": [
+      {
+       "internalType": "string",
+       "name": "",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "symbol",
+     "outputs": [
+      {
+       "internalType": "string",
+       "name": "",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "totalSupply",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "transfer",
+     "outputs": [
+      {
+       "internalType": "bool",
+       "name": "",
+       "type": "bool"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "transferFrom",
+     "outputs": [
+      {
+       "internalType": "bool",
+       "name": "",
+       "type": "bool"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    }
+   ]
+  },
+  "ConfidentialWrappedToken": {
+   "address": "0x33674868421b2E758f8AF8272C010A9976577606",
+   "abi": [
+    {
+     "inputs": [
+      {
+       "internalType": "contract IERC20",
+       "name": "underlying_",
+       "type": "address"
+      },
+      {
+       "internalType": "string",
+       "name": "name_",
+       "type": "string"
+      },
+      {
+       "internalType": "string",
+       "name": "symbol_",
+       "type": "string"
+      },
+      {
+       "internalType": "string",
+       "name": "contractURI_",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "constructor"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "receiver",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984InvalidReceiver",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "sender",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984InvalidSender",
+     "type": "error"
+    },
+    {
+     "inputs": [],
+     "name": "ERC7984TotalSupplyOverflow",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "caller",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984UnauthorizedCaller",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "holder",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984UnauthorizedSpender",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "address",
+       "name": "user",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984UnauthorizedUseOfEncryptedAmount",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "ebool",
+       "name": "retval",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      }
+     ],
+     "name": "ERC7984UtilsUnauthorizedUseOfEncryptedAmount",
+     "type": "error"
+    },
+    {
+     "inputs": [],
+     "name": "InvalidKMSSignatures",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      }
+     ],
+     "name": "InvalidUnwrapRequest",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "uint8",
+       "name": "bits",
+       "type": "uint8"
+      },
+      {
+       "internalType": "uint256",
+       "name": "value",
+       "type": "uint256"
+      }
+     ],
+     "name": "SafeCastOverflowedUintDowncast",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "token",
+       "type": "address"
+      }
+     ],
+     "name": "SafeERC20FailedOperation",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "handle",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "address",
+       "name": "sender",
+       "type": "address"
+      }
+     ],
+     "name": "SenderNotAllowedToUseHandle",
+     "type": "error"
+    },
+    {
+     "inputs": [],
+     "name": "ZamaProtocolUnsupported",
+     "type": "error"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "euint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "requester",
+       "type": "address"
+      }
+     ],
+     "name": "AmountDiscloseRequested",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "euint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "indexed": false,
+       "internalType": "uint64",
+       "name": "amount",
+       "type": "uint64"
+      }
+     ],
+     "name": "AmountDisclosed",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "ConfidentialTransfer",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "holder",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "operator",
+       "type": "address"
+      },
+      {
+       "indexed": false,
+       "internalType": "uint48",
+       "name": "until",
+       "type": "uint48"
+      }
+     ],
+     "name": "OperatorSet",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": false,
+       "internalType": "bytes32[]",
+       "name": "handlesList",
+       "type": "bytes32[]"
+      },
+      {
+       "indexed": false,
+       "internalType": "bytes",
+       "name": "abiEncodedCleartexts",
+       "type": "bytes"
+      }
+     ],
+     "name": "PublicDecryptionVerified",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "receiver",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      },
+      {
+       "indexed": false,
+       "internalType": "euint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "indexed": false,
+       "internalType": "uint64",
+       "name": "cleartextAmount",
+       "type": "uint64"
+      }
+     ],
+     "name": "UnwrapFinalized",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "receiver",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      },
+      {
+       "indexed": false,
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "UnwrapRequested",
+     "type": "event"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "account",
+       "type": "address"
+      }
+     ],
+     "name": "confidentialBalanceOf",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "confidentialProtocolId",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "confidentialTotalSupply",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "externalEuint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransfer",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "confidentialTransfer",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransferAndCall",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "externalEuint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      },
+      {
+       "internalType": "bytes",
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransferAndCall",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "externalEuint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransferFrom",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "confidentialTransferFrom",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "externalEuint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      },
+      {
+       "internalType": "bytes",
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransferFromAndCall",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "name": "confidentialTransferFromAndCall",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "contractURI",
+     "outputs": [
+      {
+       "internalType": "string",
+       "name": "",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "decimals",
+     "outputs": [
+      {
+       "internalType": "uint8",
+       "name": "",
+       "type": "uint8"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "euint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "uint64",
+       "name": "cleartextAmount",
+       "type": "uint64"
+      },
+      {
+       "internalType": "bytes",
+       "name": "decryptionProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "discloseEncryptedAmount",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "uint64",
+       "name": "unwrapAmountCleartext",
+       "type": "uint64"
+      },
+      {
+       "internalType": "bytes",
+       "name": "decryptionProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "finalizeUnwrap",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "inferredTotalSupply",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "holder",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "spender",
+       "type": "address"
+      }
+     ],
+     "name": "isOperator",
+     "outputs": [
+      {
+       "internalType": "bool",
+       "name": "",
+       "type": "bool"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "maxTotalSupply",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "name",
+     "outputs": [
+      {
+       "internalType": "string",
+       "name": "",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "amount",
+       "type": "uint256"
+      },
+      {
+       "internalType": "bytes",
+       "name": "data",
+       "type": "bytes"
+      }
+     ],
+     "name": "onTransferReceived",
+     "outputs": [
+      {
+       "internalType": "bytes4",
+       "name": "",
+       "type": "bytes4"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "rate",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "euint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "requestDiscloseEncryptedAmount",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "operator",
+       "type": "address"
+      },
+      {
+       "internalType": "uint48",
+       "name": "until",
+       "type": "uint48"
+      }
+     ],
+     "name": "setOperator",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes4",
+       "name": "interfaceId",
+       "type": "bytes4"
+      }
+     ],
+     "name": "supportsInterface",
+     "outputs": [
+      {
+       "internalType": "bool",
+       "name": "",
+       "type": "bool"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "symbol",
+     "outputs": [
+      {
+       "internalType": "string",
+       "name": "",
+       "type": "string"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "underlying",
+     "outputs": [
+      {
+       "internalType": "address",
+       "name": "",
+       "type": "address"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "externalEuint64",
+       "name": "encryptedAmount",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "unwrap",
+     "outputs": [
+      {
+       "internalType": "bytes32",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "from",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "euint64",
+       "name": "amount",
+       "type": "bytes32"
+      }
+     ],
+     "name": "unwrap",
+     "outputs": [
+      {
+       "internalType": "bytes32",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      }
+     ],
+     "name": "unwrapAmount",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "unwrapRequestId",
+       "type": "bytes32"
+      }
+     ],
+     "name": "unwrapRequester",
+     "outputs": [
+      {
+       "internalType": "address",
+       "name": "",
+       "type": "address"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "to",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "amount",
+       "type": "uint256"
+      }
+     ],
+     "name": "wrap",
+     "outputs": [
+      {
+       "internalType": "euint64",
+       "name": "",
+       "type": "bytes32"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    }
+   ]
+  },
+  "ShadowVestingFactory": {
+   "address": "0x10F1d2b8c84bDFD35b29D1aEfF4CfFe82D9e2c86",
+   "abi": [
+    {
+     "inputs": [],
+     "name": "FailedDeployment",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "uint256",
+       "name": "balance",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "needed",
+       "type": "uint256"
+      }
+     ],
+     "name": "InsufficientBalance",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes32",
+       "name": "handle",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "address",
+       "name": "sender",
+       "type": "address"
+      }
+     ],
+     "name": "SenderNotAllowedToUseHandle",
+     "type": "error"
+    },
+    {
+     "inputs": [],
+     "name": "ShadowVestingInvalidInitArgs",
+     "type": "error"
+    },
+    {
+     "inputs": [],
+     "name": "ZamaProtocolUnsupported",
+     "type": "error"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "vestingWalletConfidential",
+       "type": "address"
+      },
+      {
+       "indexed": false,
+       "internalType": "bytes",
+       "name": "initArgs",
+       "type": "bytes"
+      }
+     ],
+     "name": "VestingWalletConfidentialCreated",
+     "type": "event"
+    },
+    {
+     "anonymous": false,
+     "inputs": [
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "vestingWalletConfidential",
+       "type": "address"
+      },
+      {
+       "indexed": true,
+       "internalType": "address",
+       "name": "token",
+       "type": "address"
+      },
+      {
+       "indexed": false,
+       "internalType": "euint64",
+       "name": "transferredAmount",
+       "type": "bytes32"
+      },
+      {
+       "indexed": false,
+       "internalType": "bytes",
+       "name": "initArgs",
+       "type": "bytes"
+      }
+     ],
+     "name": "VestingWalletConfidentialFunded",
+     "type": "event"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "token",
+       "type": "address"
+      },
+      {
+       "components": [
+        {
+         "internalType": "externalEuint64",
+         "name": "encryptedAmount",
+         "type": "bytes32"
+        },
+        {
+         "internalType": "bytes",
+         "name": "initArgs",
+         "type": "bytes"
+        }
+       ],
+       "internalType": "struct VestingWalletConfidentialFactory.VestingPlan[]",
+       "name": "vestingPlans",
+       "type": "tuple[]"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "batchCreateAndFund",
+     "outputs": [
+      {
+       "internalType": "address[]",
+       "name": "wallets",
+       "type": "address[]"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "token",
+       "type": "address"
+      },
+      {
+       "components": [
+        {
+         "internalType": "externalEuint64",
+         "name": "encryptedAmount",
+         "type": "bytes32"
+        },
+        {
+         "internalType": "bytes",
+         "name": "initArgs",
+         "type": "bytes"
+        }
+       ],
+       "internalType": "struct VestingWalletConfidentialFactory.VestingPlan[]",
+       "name": "vestingPlans",
+       "type": "tuple[]"
+      },
+      {
+       "internalType": "bytes",
+       "name": "inputProof",
+       "type": "bytes"
+      }
+     ],
+     "name": "batchFundVestingWalletConfidential",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [],
+     "name": "confidentialProtocolId",
+     "outputs": [
+      {
+       "internalType": "uint256",
+       "name": "",
+       "type": "uint256"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes",
+       "name": "initArgs",
+       "type": "bytes"
+      }
+     ],
+     "name": "createVestingWalletConfidential",
+     "outputs": [
+      {
+       "internalType": "address",
+       "name": "",
+       "type": "address"
+      }
+     ],
+     "stateMutability": "nonpayable",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "beneficiary",
+       "type": "address"
+      },
+      {
+       "internalType": "uint48",
+       "name": "startTimestamp",
+       "type": "uint48"
+      },
+      {
+       "internalType": "uint48",
+       "name": "durationSeconds",
+       "type": "uint48"
+      },
+      {
+       "internalType": "uint48",
+       "name": "cliffSeconds",
+       "type": "uint48"
+      },
+      {
+       "internalType": "address",
+       "name": "revoker",
+       "type": "address"
+      }
+     ],
+     "name": "encodeInitArgs",
+     "outputs": [
+      {
+       "internalType": "bytes",
+       "name": "",
+       "type": "bytes"
+      }
+     ],
+     "stateMutability": "pure",
+     "type": "function"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "bytes",
+       "name": "initArgs",
+       "type": "bytes"
+      }
+     ],
+     "name": "predictVestingWalletConfidential",
+     "outputs": [
+      {
+       "internalType": "address",
+       "name": "",
+       "type": "address"
+      }
+     ],
+     "stateMutability": "view",
+     "type": "function"
+    }
+   ],
+   "blockNumber": 12242987
+  }
+ },
+ "walletAbi": [
+  {
+   "inputs": [],
+   "stateMutability": "nonpayable",
+   "type": "constructor"
+  },
+  {
+   "inputs": [],
+   "name": "InvalidInitialization",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "NotInitializing",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "owner",
+     "type": "address"
+    }
+   ],
+   "name": "OwnableInvalidOwner",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "account",
+     "type": "address"
+    }
+   ],
+   "name": "OwnableUnauthorizedAccount",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "ReentrancyGuardReentrantCall",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "ShadowVestingAlreadyRevoked",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "ShadowVestingNotRevocable",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "caller",
+     "type": "address"
+    }
+   ],
+   "name": "ShadowVestingUnauthorizedRevoker",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint64",
+     "name": "cliffSeconds",
+     "type": "uint64"
+    },
+    {
+     "internalType": "uint64",
+     "name": "durationSeconds",
+     "type": "uint64"
+    }
+   ],
+   "name": "VestingWalletCliffConfidentialInvalidCliffDuration",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "euint64",
+     "name": "handle",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "VestingWalletConfidentialUnauthorizedHandle",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "ZamaProtocolUnsupported",
+   "type": "error"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": false,
+     "internalType": "uint64",
+     "name": "version",
+     "type": "uint64"
+    }
+   ],
+   "name": "Initialized",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "previousOwner",
+     "type": "address"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "newOwner",
+     "type": "address"
+    }
+   ],
+   "name": "OwnershipTransferred",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint64",
+     "name": "timestamp",
+     "type": "uint64"
+    }
+   ],
+   "name": "SnapshotUpdated",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "euint64",
+     "name": "returnedAmount",
+     "type": "bytes32"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint64",
+     "name": "revokedAt",
+     "type": "uint64"
+    }
+   ],
+   "name": "VestingRevoked",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "euint64",
+     "name": "amount",
+     "type": "bytes32"
+    }
+   ],
+   "name": "VestingWalletConfidentialTokenReleased",
+   "type": "event"
+  },
+  {
+   "inputs": [],
+   "name": "cliff",
+   "outputs": [
+    {
+     "internalType": "uint64",
+     "name": "",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "confidentialProtocolId",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "duration",
+   "outputs": [
+    {
+     "internalType": "uint64",
+     "name": "",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "end",
+   "outputs": [
+    {
+     "internalType": "uint64",
+     "name": "",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "beneficiary",
+     "type": "address"
+    },
+    {
+     "internalType": "uint48",
+     "name": "startTimestamp",
+     "type": "uint48"
+    },
+    {
+     "internalType": "uint48",
+     "name": "durationSeconds",
+     "type": "uint48"
+    },
+    {
+     "internalType": "uint48",
+     "name": "cliffSeconds",
+     "type": "uint48"
+    },
+    {
+     "internalType": "address",
+     "name": "revoker_",
+     "type": "address"
+    }
+   ],
+   "name": "initialize",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "owner",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "releasable",
+   "outputs": [
+    {
+     "internalType": "euint64",
+     "name": "",
+     "type": "bytes32"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "release",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "released",
+   "outputs": [
+    {
+     "internalType": "euint128",
+     "name": "",
+     "type": "bytes32"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "renounceOwnership",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "revoke",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "revokedAt",
+   "outputs": [
+    {
+     "internalType": "uint64",
+     "name": "",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "revoker",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "snapshot",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    }
+   ],
+   "name": "snapshotOf",
+   "outputs": [
+    {
+     "internalType": "euint128",
+     "name": "totalAllocation",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "euint128",
+     "name": "vested",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "euint128",
+     "name": "releasable_",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "uint64",
+     "name": "timestamp",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "start",
+   "outputs": [
+    {
+     "internalType": "uint64",
+     "name": "",
+     "type": "uint64"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "newOwner",
+     "type": "address"
+    }
+   ],
+   "name": "transferOwnership",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "token",
+     "type": "address"
+    },
+    {
+     "internalType": "uint48",
+     "name": "timestamp",
+     "type": "uint48"
+    }
+   ],
+   "name": "vestedAmount",
+   "outputs": [
+    {
+     "internalType": "euint128",
+     "name": "",
+     "type": "bytes32"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  }
+ ]
+}

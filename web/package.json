@@ -1,0 +1,23 @@
+{
+  "name": "shadowvest-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-deployments.mjs",
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "npx serve out -l 3000"
+  },
+  "dependencies": {
+    "ethers": "^6.16.0",
+    "next": "~15.2.3",
+    "react": "~19.0.0",
+    "react-dom": "~19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.30",
+    "@types/react": "~19.0.7",
+    "@types/react-dom": "~19.0.3",
+    "typescript": "^5.9.3"
+  }
+}
