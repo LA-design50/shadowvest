@@ -166,9 +166,8 @@ export default function AuditPage() {
             {decrypted.length > 0 && (
               <tfoot>
                 <tr>
-                  <td colSpan={3}>
-                    合计（已解密 {decrypted.length}/{list.length}）
-                  </td>
+                  <td colSpan={2}>合计（已解密 {decrypted.length}/{list.length}）</td>
+                  <td className="hide-sm" />
                   <td style={{ textAlign: "right" }} className="figure">
                     {fmt(sum("total"))}
                   </td>
