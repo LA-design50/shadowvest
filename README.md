@@ -39,37 +39,28 @@ Flow:
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Browser
-    UI[Next.js app<br/>static export]
-    SDK[Zama relayer SDK 0.4.x<br/>encrypt / userDecrypt]
-    MM[MetaMask]
+flowchart TB
+  subgraph Browser["Browser"]
+    UI["Next.js app (static)"] --> SDK["Zama relayer SDK<br/>encrypt / userDecrypt"]
+    UI --> MM[MetaMask]
   end
 
-  subgraph Sepolia
-    ERC20[MockERC20<br/>plaintext, 18 dec]
-    CT[ConfidentialWrappedToken<br/>ERC-7984 wrapper, 6 dec]
-    F[ShadowVestingFactory<br/>clone + batch fund]
-    W1[ShadowVestingWallet<br/>clone per beneficiary]
-    W2[ShadowVestingWallet]
+  subgraph Sepolia["Sepolia"]
+    ERC20["MockERC20<br/>plaintext"] -- "locked 1:1" --> CT["ConfidentialWrappedToken<br/>ERC-7984"]
+    F["ShadowVestingFactory"] -- "CREATE2 clone" --> W["ShadowVestingWallet × N"]
+    F -- "confidentialTransferFrom" --> CT
+    W -- "release / revoke" --> CT
   end
 
-  subgraph Zama
-    COP[FHE coprocessor]
-    REL[Relayer + KMS]
+  subgraph Zama["Zama protocol"]
+    COP["FHE coprocessor"]
+    REL["Relayer + KMS"]
   end
 
-  UI --> SDK
-  UI --> MM
-  MM -- wrap --> CT
-  ERC20 -- locked 1:1 --> CT
-  MM -- batchCreateAndFund<br/>encrypted amounts + proof --> F
-  F -- CREATE2 clone --> W1 & W2
-  F -- confidentialTransferFrom --> CT
-  W1 -- release / revoke --> CT
-  CT -. FHE ops .-> COP
-  SDK -- input proof --> REL
-  SDK -- signed user decrypt --> REL
+  MM -- "wrap" --> CT
+  MM -- "batchCreateAndFund<br/>encrypted amounts + proof" --> F
+  CT -. "FHE ops" .-> COP
+  SDK -- "input proof / signed decrypt" --> REL
 ```
 
 ### Contracts (`contracts/`)
