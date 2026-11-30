@@ -1393,7 +1393,7 @@
    ]
   },
   "ShadowVestingFactory": {
-   "address": "0x10F1d2b8c84bDFD35b29D1aEfF4CfFe82D9e2c86",
+   "address": "0x0b84de7831f2177152d873887a0949818977B219",
    "abi": [
     {
      "inputs": [],
@@ -1433,8 +1433,35 @@
      "type": "error"
     },
     {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "wallet",
+       "type": "address"
+      }
+     ],
+     "name": "ShadowVestingForeignWallet",
+     "type": "error"
+    },
+    {
      "inputs": [],
      "name": "ShadowVestingInvalidInitArgs",
+     "type": "error"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "wallet",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "caller",
+       "type": "address"
+      }
+     ],
+     "name": "ShadowVestingNotAuditor",
      "type": "error"
     },
     {
@@ -1491,6 +1518,24 @@
      ],
      "name": "VestingWalletConfidentialFunded",
      "type": "event"
+    },
+    {
+     "inputs": [
+      {
+       "internalType": "address",
+       "name": "token",
+       "type": "address"
+      },
+      {
+       "internalType": "address[]",
+       "name": "wallets",
+       "type": "address[]"
+      }
+     ],
+     "name": "auditSnapshot",
+     "outputs": [],
+     "stateMutability": "nonpayable",
+     "type": "function"
     },
     {
      "inputs": [
@@ -1626,6 +1671,11 @@
        "internalType": "address",
        "name": "revoker",
        "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "auditor",
+       "type": "address"
       }
      ],
      "name": "encodeInitArgs",
@@ -1659,7 +1709,7 @@
      "type": "function"
     }
    ],
-   "blockNumber": 12242987
+   "blockNumber": 12244021
   }
  },
  "walletAbi": [
@@ -1724,6 +1774,17 @@
     }
    ],
    "name": "ShadowVestingUnauthorizedRevoker",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "address",
+     "name": "caller",
+     "type": "address"
+    }
+   ],
+   "name": "ShadowVestingUnauthorizedViewer",
    "type": "error"
   },
   {
@@ -1805,6 +1866,12 @@
      "type": "address"
     },
     {
+     "indexed": true,
+     "internalType": "address",
+     "name": "by",
+     "type": "address"
+    },
+    {
      "indexed": false,
      "internalType": "uint64",
      "name": "timestamp",
@@ -1860,6 +1927,19 @@
   },
   {
    "inputs": [],
+   "name": "auditor",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
    "name": "cliff",
    "outputs": [
     {
@@ -1911,6 +1991,19 @@
    "type": "function"
   },
   {
+   "inputs": [],
+   "name": "factory",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
    "inputs": [
     {
      "internalType": "address",
@@ -1935,6 +2028,11 @@
     {
      "internalType": "address",
      "name": "revoker_",
+     "type": "address"
+    },
+    {
+     "internalType": "address",
+     "name": "auditor_",
      "type": "address"
     }
    ],
@@ -2089,6 +2187,11 @@
     {
      "internalType": "euint128",
      "name": "releasable_",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "euint128",
+     "name": "released_",
      "type": "bytes32"
     },
     {

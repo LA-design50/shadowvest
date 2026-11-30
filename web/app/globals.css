@@ -448,3 +448,9 @@ label {
 .leaks b {
   font-variant-numeric: tabular-nums;
 }
+
+.ledger tfoot td {
+  padding: 14px 16px;
+  border-top: 2px solid var(--ink);
+  font-weight: 500;
+}

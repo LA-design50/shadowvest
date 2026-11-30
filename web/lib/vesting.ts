@@ -17,10 +17,18 @@ export const fmt = (v: bigint) => {
 export const parseConf = (s: string) => parseUnits(s.trim(), CONF_DECIMALS);
 
 const coder = AbiCoder.defaultAbiCoder();
-const INIT_TYPES = ["address", "uint48", "uint48", "uint48", "address"];
+const INIT_TYPES = ["address", "uint48", "uint48", "uint48", "address", "address"];
+export const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
 
-export function encodeInitArgs(beneficiary: string, start: number, duration: number, cliff: number, revoker: string) {
-  return coder.encode(INIT_TYPES, [beneficiary, start, duration, cliff, revoker]);
+export function encodeInitArgs(
+  beneficiary: string,
+  start: number,
+  duration: number,
+  cliff: number,
+  revoker: string,
+  auditor: string = ZERO_ADDR,
+) {
+  return coder.encode(INIT_TYPES, [beneficiary, start, duration, cliff, revoker, auditor]);
 }
 
 export type VestingInfo = {
@@ -30,6 +38,7 @@ export type VestingInfo = {
   duration: number;
   cliffSeconds: number;
   revoker: string; // 0x0 = 不可撤销
+  auditor: string; // 0x0 = 无审计员
   createdBlock: number;
 };
 
@@ -44,7 +53,7 @@ export async function listWallets(): Promise<VestingInfo[]> {
     const logs = await f.queryFilter(f.filters.VestingWalletConfidentialCreated(), b, Math.min(latest, b + step - 1));
     for (const log of logs) {
       const { args } = log as any;
-      const [beneficiary, start, duration, cliff, revoker] = coder.decode(INIT_TYPES, args.initArgs);
+      const [beneficiary, start, duration, cliff, revoker, auditor] = coder.decode(INIT_TYPES, args.initArgs);
       out.push({
         wallet: getAddress(args.vestingWalletConfidential),
         beneficiary: getAddress(beneficiary),
@@ -52,6 +61,7 @@ export async function listWallets(): Promise<VestingInfo[]> {
         duration: Number(duration),
         cliffSeconds: Number(cliff),
         revoker: getAddress(revoker),
+        auditor: getAddress(auditor),
         createdBlock: log.blockNumber,
       });
     }
@@ -62,6 +72,7 @@ export async function listWallets(): Promise<VestingInfo[]> {
 export type WalletChainState = {
   owner: string;
   revoker: string;
+  auditor: string;
   revokedAt: number;
   start: number;
   cliff: number;
@@ -72,9 +83,10 @@ export type WalletChainState = {
 
 export async function readWallet(addr: string): Promise<WalletChainState> {
   const w = walletAt(addr);
-  const [owner, revoker, revokedAt, start, cliff, end, releasedHandle, balanceHandle] = await Promise.all([
+  const [owner, revoker, auditor, revokedAt, start, cliff, end, releasedHandle, balanceHandle] = await Promise.all([
     w.owner(),
     w.revoker(),
+    w.auditor(),
     w.revokedAt(),
     w.start(),
     w.cliff(),
@@ -85,6 +97,7 @@ export async function readWallet(addr: string): Promise<WalletChainState> {
   return {
     owner: getAddress(owner),
     revoker: getAddress(revoker),
+    auditor: getAddress(auditor),
     revokedAt: Number(revokedAt),
     start: Number(start),
     cliff: Number(cliff),
@@ -118,4 +131,12 @@ export function errMsg(e: unknown): string {
   if (anyE?.code === "ACTION_REJECTED" || anyE?.info?.error?.code === 4001) return "你在钱包里取消了这次操作。";
   const reason = anyE?.revert?.name ?? anyE?.reason ?? anyE?.shortMessage ?? anyE?.message ?? String(e);
   return String(reason).slice(0, 220);
+}
+
+/** 解密快照（总额 / 已解锁 / 可领取 / 已领取）所需的四个句柄 */
+export type SnapshotHandles = { total: string; vested: string; releasable: string; released: string; at: number };
+
+export async function readSnapshot(addr: string, token: string): Promise<SnapshotHandles> {
+  const s = await walletAt(addr).snapshotOf(token);
+  return { total: s.totalAllocation, vested: s.vested, releasable: s.releasable_, released: s.released_, at: Number(s.timestamp) };
 }

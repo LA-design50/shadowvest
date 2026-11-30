@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/compare/", label: "为什么要保密" },
   { href: "/project/", label: "项目方" },
   { href: "/me/", label: "我的解锁" },
+  { href: "/audit/", label: "审计" },
 ];
 
 export function Topbar() {

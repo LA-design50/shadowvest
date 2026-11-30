@@ -1,9 +1,11 @@
 // 从合约项目的 hardhat-deploy 产物同步地址 / ABI / 部署区块到 lib/deployments.json
-// 用法：node scripts/sync-deployments.mjs [合约项目路径]（默认 ../shadowvest-contracts）
+// 用法：node scripts/sync-deployments.mjs [合约项目路径]（默认依次尝试 ../contracts、../shadowvest-contracts）
 import fs from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(process.argv[2] ?? "../shadowvest-contracts");
+const root = path.resolve(
+  process.argv[2] ?? (fs.existsSync("../contracts/hardhat.config.ts") ? "../contracts" : "../shadowvest-contracts"),
+);
 const dir = path.join(root, "deployments", "sepolia");
 if (!fs.existsSync(dir)) {
   console.error(`找不到 ${dir}，请先在合约项目里执行 npx hardhat deploy --network sepolia`);

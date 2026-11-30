@@ -1,6 +1,6 @@
 "use client";
 
-import type { JsonRpcSigner } from "ethers";
+import { getAddress, type JsonRpcSigner } from "ethers";
 
 import { RELAYER_SDK_URL } from "./config";
 
@@ -111,7 +111,26 @@ function sessionKey(user: string, contracts: string[]) {
   return `sv-decrypt:${user.toLowerCase()}:${contracts.map((c) => c.toLowerCase()).sort().join(",")}`;
 }
 
-async function getSession(signer: JsonRpcSigner, contracts: string[]): Promise<Session> {
+export type Stage = (text: string) => void;
+
+/** 给一个 promise 加超时，超时后抛出带阶段名的错误 */
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = window.setTimeout(() => reject(new Error(`${what}超过 ${Math.round(ms / 1000)} 秒没有完成`)), ms);
+    p.then(
+      (v) => {
+        window.clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        window.clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
+}
+
+async function getSession(signer: JsonRpcSigner, contracts: string[], stage: Stage): Promise<Session> {
   const user = await signer.getAddress();
   const key = sessionKey(user, contracts);
   try {
@@ -123,10 +142,12 @@ async function getSession(signer: JsonRpcSigner, contracts: string[]): Promise<S
   } catch {
     /* sessionStorage 不可用时每次重新签名 */
   }
-  const fhe = await getFhevm();
+  stage("正在加载 FHE 引擎（首次需下载几 MB）…");
+  const fhe = await withTimeout(getFhevm(), 90_000, "加载 FHE 引擎");
   const { publicKey, privateKey } = fhe.generateKeypair();
   const start = Math.floor(Date.now() / 1000);
   const eip712 = fhe.createEIP712(publicKey, contracts, start, DAYS);
+  stage("请在 MetaMask 中签名解密授权（1 天内有效）。没看到弹窗的话，点一下浏览器右上角的 MetaMask 图标。");
   const signature = await signer.signTypedData(
     eip712.domain,
     { UserDecryptRequestVerification: eip712.types.UserDecryptRequestVerification },
@@ -141,32 +162,69 @@ async function getSession(signer: JsonRpcSigner, contracts: string[]): Promise<S
   return s;
 }
 
+/** 句柄第 30 字节是 FHE 类型 id（来自 relayer-sdk FhevmHandle），据此算位宽 */
+const BITS: Record<number, number> = { 0: 2, 2: 8, 3: 16, 4: 32, 5: 64, 6: 128, 7: 160, 8: 256 };
+function handleBits(h: string) {
+  const id = parseInt(h.slice(2 + 60, 2 + 62), 16);
+  return BITS[id] ?? 256;
+}
+export const MAX_DECRYPT_CONTRACTS = 10; // relayer-sdk: MAX_USER_DECRYPT_CONTRACT_ADDRESSES
+const MAX_BITS = 2048; // relayer-sdk: check2048EncryptedBits
+
 /**
  * 解密一组句柄。pairs 里每个句柄要配上"持有该句柄 ACL 的合约地址"
  * （余额句柄 -> 代币合约；快照 / released 句柄 -> vesting 钱包合约）。
- * 未初始化句柄（全 0）直接视为 0。
+ * - 未初始化句柄（全 0）直接视为 0
+ * - 一次签名覆盖所有涉及的合约（最多 10 个），句柄按 2048 bit 自动分成多次请求
  */
 export async function userDecrypt(
   signer: JsonRpcSigner,
   pairs: { handle: string; contractAddress: string }[],
+  stage: Stage = () => {},
 ): Promise<bigint[]> {
-  const live = pairs.filter((p) => p.handle !== ZERO_HANDLE);
+  const live = pairs
+    .filter((p) => p.handle !== ZERO_HANDLE)
+    .map((p) => ({ handle: p.handle, contractAddress: getAddress(p.contractAddress) }));
   const result = new Map<string, bigint>();
   if (live.length) {
-    const contracts = Array.from(new Set(live.map((p) => p.contractAddress)));
-    const s = await getSession(signer, contracts);
-    const fhe = await getFhevm();
-    const out = await fhe.userDecrypt(
-      live,
-      s.privateKey,
-      s.publicKey,
-      s.signature,
-      s.contracts,
-      await signer.getAddress(),
-      s.start,
-      s.days,
-    );
-    for (const [h, v] of Object.entries(out)) result.set(h.toLowerCase(), BigInt(v as any));
+    // 统一成 EIP-55 校验和格式，去重
+    const contracts = Array.from(new Set(live.map((p) => getAddress(p.contractAddress))));
+    if (contracts.length > MAX_DECRYPT_CONTRACTS) {
+      throw new Error(`一次最多解密 ${MAX_DECRYPT_CONTRACTS} 个合约的数据，这次涉及 ${contracts.length} 个`);
+    }
+    const s = await getSession(signer, contracts, stage);
+    stage("正在加载 FHE 引擎…");
+    const fhe = await withTimeout(getFhevm(), 90_000, "加载 FHE 引擎");
+    const user = await signer.getAddress();
+
+    // 按位宽切组
+    const groups: { handle: string; contractAddress: string }[][] = [[]];
+    let bits = 0;
+    for (const p of live) {
+      const b = handleBits(p.handle);
+      if (bits + b > MAX_BITS) {
+        groups.push([]);
+        bits = 0;
+      }
+      groups[groups.length - 1].push(p);
+      bits += b;
+    }
+
+    for (let i = 0; i < groups.length; i++) {
+      stage(
+        groups.length > 1
+          ? `已签名，正在等 Zama relayer 解密（第 ${i + 1}/${groups.length} 组）…`
+          : "已签名，正在等 Zama relayer 返回解密结果（刚上链的密文可能需要几十秒）…",
+      );
+      const t0 = performance.now();
+      const out = await withTimeout(
+        fhe.userDecrypt(groups[i], s.privateKey, s.publicKey, s.signature, s.contracts, user, s.start, s.days),
+        180_000,
+        "relayer 解密",
+      );
+      console.info(`[shadowvest] userDecrypt ${groups[i].length} handles in ${Math.round(performance.now() - t0)}ms`);
+      for (const [h, v] of Object.entries(out)) result.set(h.toLowerCase(), BigInt(v as any));
+    }
   }
   return pairs.map((p) => {
     if (p.handle === ZERO_HANDLE) return 0n;

@@ -20,8 +20,18 @@ const DURATION = 3600;
 
 // ---------- 工具 ----------
 const coder = ethers.AbiCoder.defaultAbiCoder();
-function initArgs(beneficiary: string, start: number, duration: number, cliff: number, revoker: string): string {
-  return coder.encode(["address", "uint48", "uint48", "uint48", "address"], [beneficiary, start, duration, cliff, revoker]);
+function initArgs(
+  beneficiary: string,
+  start: number,
+  duration: number,
+  cliff: number,
+  revoker: string,
+  auditor: string = ethers.ZeroAddress,
+): string {
+  return coder.encode(
+    ["address", "uint48", "uint48", "uint48", "address", "address"],
+    [beneficiary, start, duration, cliff, revoker, auditor],
+  );
 }
 
 async function decrypt64(handle: string, contract: string, signer: HardhatEthersSigner): Promise<bigint> {
@@ -56,7 +66,7 @@ async function revokedHandle(vesting: ShadowVestingWallet, tx: ContractTransacti
 
 // ---------- Fixture ----------
 async function deployFixture() {
-  const [project, alice, bob, carol, dave] = await ethers.getSigners(); // 项目方 / 受益人 / 攻击者 / 其他受益人
+  const [project, alice, bob, carol, dave, auditor] = await ethers.getSigners(); // 项目方 / 受益人 / 攻击者 / 其他受益人 / 审计员
 
   const underlying = (await ethers.deployContract("MockERC20", ["Demo Token", "DEMO"])) as unknown as MockERC20;
   const cToken = (await ethers.deployContract("ConfidentialWrappedToken", [
@@ -78,7 +88,7 @@ async function deployFixture() {
 
   /** 批量创建 + 加密注资；返回钱包地址 */
   async function createAndFund(
-    plans: { beneficiary: string; amount: bigint; cliff?: number; revoker?: string; start: number }[],
+    plans: { beneficiary: string; amount: bigint; cliff?: number; revoker?: string; auditor?: string; start: number }[],
     sender: HardhatEthersSigner = project,
   ) {
     const input = fhevm.createEncryptedInput(factoryAddr, sender.address);
@@ -86,7 +96,14 @@ async function deployFixture() {
     const enc = await input.encrypt();
     const vestingPlans = plans.map((p, i) => ({
       encryptedAmount: enc.handles[i],
-      initArgs: initArgs(p.beneficiary, p.start, DURATION, p.cliff ?? 0, p.revoker ?? project.address),
+      initArgs: initArgs(
+        p.beneficiary,
+        p.start,
+        DURATION,
+        p.cliff ?? 0,
+        p.revoker ?? project.address,
+        p.auditor ?? auditor.address,
+      ),
     }));
     const wallets: string[] = [];
     for (const vp of vestingPlans) wallets.push(await factory.predictVestingWalletConfidential(vp.initArgs));
@@ -104,7 +121,7 @@ async function deployFixture() {
   const vesting = await walletAt(vestingAddr);
 
   return {
-    project, alice, bob, carol, dave,
+    project, alice, bob, carol, dave, auditor,
     underlying, cToken, cTokenAddr, factory, factoryAddr,
     vesting, vestingAddr, start, createAndFund, walletAt,
   };
@@ -223,7 +240,7 @@ describe("ShadowVest：Wrapper + 工厂批量 + 保密 Vesting", function () {
   describe("3. 越权 / 未授权访问受限", function () {
     it("非受益人调用 snapshot() 被拒绝", async function () {
       await expect(f.vesting.connect(f.bob).snapshot(f.cTokenAddr))
-        .to.be.revertedWithCustomError(f.vesting, "OwnableUnauthorizedAccount")
+        .to.be.revertedWithCustomError(f.vesting, "ShadowVestingUnauthorizedViewer")
         .withArgs(f.bob.address);
     });
 
@@ -263,25 +280,27 @@ describe("ShadowVest：Wrapper + 工厂批量 + 保密 Vesting", function () {
   // ============ 4. 工厂与批量 ============
   describe("4. 工厂克隆 + 批量加密注资", function () {
     it("钱包地址可预测，参数正确初始化；链上 encodeInitArgs 与前端编码一致", async function () {
-      const args = initArgs(f.alice.address, f.start, DURATION, 0, f.project.address);
+      const args = initArgs(f.alice.address, f.start, DURATION, 0, f.project.address, f.auditor.address);
       expect(
-        await f.factory.encodeInitArgs(f.alice.address, f.start, DURATION, 0, f.project.address),
+        await f.factory.encodeInitArgs(f.alice.address, f.start, DURATION, 0, f.project.address, f.auditor.address),
       ).to.equal(args);
       expect(await f.factory.predictVestingWalletConfidential(args)).to.equal(f.vestingAddr);
       expect(await f.vesting.owner()).to.equal(f.alice.address);
       expect(await f.vesting.start()).to.equal(BigInt(f.start));
       expect(await f.vesting.duration()).to.equal(BigInt(DURATION));
       expect(await f.vesting.revoker()).to.equal(f.project.address);
+      expect(await f.vesting.auditor()).to.equal(f.auditor.address);
+      expect(await f.vesting.factory()).to.equal(f.factoryAddr);
     });
 
     it("克隆不能被二次初始化", async function () {
       await expect(
-        f.vesting.initialize(f.bob.address, f.start, DURATION, 0, f.bob.address),
+        f.vesting.initialize(f.bob.address, f.start, DURATION, 0, f.bob.address, f.bob.address),
       ).to.be.revertedWithCustomError(f.vesting, "InvalidInitialization");
     });
 
     it("同一 initArgs 不能重复 create", async function () {
-      const args = initArgs(f.alice.address, f.start, DURATION, 0, f.project.address);
+      const args = initArgs(f.alice.address, f.start, DURATION, 0, f.project.address, f.auditor.address);
       await expect(f.factory.createVestingWalletConfidential(args)).to.be.revertedWithCustomError(
         f.factory,
         "FailedDeployment",
@@ -446,6 +465,103 @@ describe("ShadowVest：Wrapper + 工厂批量 + 保密 Vesting", function () {
       const returned = await revokedHandle(f.vesting, await f.vesting.connect(f.project).revoke(f.cTokenAddr));
       await expectDecryptToFail(() => decrypt64(returned, f.cTokenAddr, f.alice));
       await expectDecryptToFail(() => decrypt64(returned, f.cTokenAddr, f.bob));
+    });
+  });
+
+  // ============ 7. 审计员只读视图 ============
+  describe("7. 审计员：只读，能看不能动", function () {
+    it("审计员直接生成快照并解密总额 / 已解锁 / 可领取 / 已领取；项目方和攻击者看不到", async function () {
+      await time.setNextBlockTimestamp(f.start + DURATION / 4);
+      await f.vesting.release(f.cTokenAddr); // 先领 1/4
+      await time.setNextBlockTimestamp(f.start + DURATION / 2);
+      await f.vesting.connect(f.auditor).snapshot(f.cTokenAddr);
+
+      const s = await f.vesting.snapshotOf(f.cTokenAddr);
+      expect(await decrypt128(s.totalAllocation, f.vestingAddr, f.auditor)).to.equal(ALLOCATION_CONF);
+      expect(await decrypt128(s.vested, f.vestingAddr, f.auditor)).to.equal(ALLOCATION_CONF / 2n);
+      expect(await decrypt128(s.releasable_, f.vestingAddr, f.auditor)).to.equal(ALLOCATION_CONF / 4n);
+      expect(await decrypt128(s.released_, f.vestingAddr, f.auditor)).to.equal(ALLOCATION_CONF / 4n);
+      // 同一份快照受益人也能看
+      expect(await decrypt128(s.released_, f.vestingAddr, f.alice)).to.equal(ALLOCATION_CONF / 4n);
+
+      for (const outsider of [f.project, f.bob]) {
+        await expectDecryptToFail(() => decrypt128(s.totalAllocation, f.vestingAddr, outsider));
+        await expectDecryptToFail(() => decrypt128(s.released_, f.vestingAddr, outsider));
+      }
+    });
+
+    it("开始前快照：未初始化的 vested / released 也会变成可解密的 0", async function () {
+      await f.vesting.connect(f.auditor).snapshot(f.cTokenAddr);
+      const s = await f.vesting.snapshotOf(f.cTokenAddr);
+      expect(s.vested).to.not.equal(ethers.ZeroHash);
+      expect(s.released_).to.not.equal(ethers.ZeroHash);
+      expect(await decrypt128(s.vested, f.vestingAddr, f.auditor)).to.equal(0n);
+      expect(await decrypt128(s.released_, f.vestingAddr, f.auditor)).to.equal(0n);
+    });
+
+    it("工厂批量审计快照：一笔交易覆盖 3 个钱包，金额各自正确", async function () {
+      const start = (await time.latest()) + START_DELAY;
+      const amounts = [ethers.parseUnits("10", 6), ethers.parseUnits("20.5", 6), ethers.parseUnits("30", 6)];
+      const wallets = await f.createAndFund(
+        [f.alice, f.carol, f.dave].map((p, i) => ({ beneficiary: p.address, amount: amounts[i], start })),
+      );
+      await time.increaseTo(start + DURATION + 1);
+      await f.factory.connect(f.auditor).auditSnapshot(f.cTokenAddr, wallets);
+
+      for (let i = 0; i < 3; i++) {
+        const w = await f.walletAt(wallets[i]);
+        const s = await w.snapshotOf(f.cTokenAddr);
+        expect(await decrypt128(s.totalAllocation, wallets[i], f.auditor)).to.equal(amounts[i]);
+        expect(await decrypt128(s.releasable_, wallets[i], f.auditor)).to.equal(amounts[i]);
+      }
+    });
+
+    it("非审计员不能用工厂批量快照；也不能直接快照别人的钱包", async function () {
+      await expect(f.factory.connect(f.bob).auditSnapshot(f.cTokenAddr, [f.vestingAddr]))
+        .to.be.revertedWithCustomError(f.factory, "ShadowVestingNotAuditor")
+        .withArgs(f.vestingAddr, f.bob.address);
+      await expect(f.factory.connect(f.project).auditSnapshot(f.cTokenAddr, [f.vestingAddr]))
+        .to.be.revertedWithCustomError(f.factory, "ShadowVestingNotAuditor");
+    });
+
+    it("没有设置审计员的钱包：任何非受益人都不能快照", async function () {
+      const start = (await time.latest()) + START_DELAY;
+      const [addr] = await f.createAndFund([
+        { beneficiary: f.carol.address, amount: ALLOCATION_CONF, start, auditor: ethers.ZeroAddress },
+      ]);
+      const w = await f.walletAt(addr);
+      expect(await w.auditor()).to.equal(ethers.ZeroAddress);
+      await expect(w.connect(f.auditor).snapshot(f.cTokenAddr)).to.be.revertedWithCustomError(
+        w,
+        "ShadowVestingUnauthorizedViewer",
+      );
+      await expect(f.factory.connect(f.auditor).auditSnapshot(f.cTokenAddr, [addr])).to.be.revertedWithCustomError(
+        f.factory,
+        "ShadowVestingNotAuditor",
+      );
+    });
+
+    it("审计员不能动钱：不能撤销，代调 release 钱也只进受益人", async function () {
+      await expect(f.vesting.connect(f.auditor).revoke(f.cTokenAddr)).to.be.revertedWithCustomError(
+        f.vesting,
+        "ShadowVestingUnauthorizedRevoker",
+      );
+      await time.increaseTo(f.start + DURATION + 1);
+      await f.vesting.connect(f.auditor).release(f.cTokenAddr);
+      expect(await f.cToken.confidentialBalanceOf(f.auditor.address)).to.equal(ethers.ZeroHash);
+      const bal = await f.cToken.confidentialBalanceOf(f.alice.address);
+      expect(await decrypt64(bal, f.cTokenAddr, f.alice)).to.equal(ALLOCATION_CONF);
+    });
+
+    it("撤销后：审计员也能解密回收额，受益人不能", async function () {
+      await time.setNextBlockTimestamp(f.start + DURATION / 2);
+      const returned = await revokedHandle(f.vesting, await f.vesting.connect(f.project).revoke(f.cTokenAddr));
+      expect(await decrypt64(returned, f.cTokenAddr, f.auditor)).to.equal(ALLOCATION_CONF / 2n);
+      await expectDecryptToFail(() => decrypt64(returned, f.cTokenAddr, f.alice));
+    });
+
+    it("伪造钱包：工厂拒绝为非本工厂创建的地址代做快照", async function () {
+      await expect(f.factory.connect(f.auditor).auditSnapshot(f.cTokenAddr, [f.cTokenAddr])).to.be.reverted;
     });
   });
 });

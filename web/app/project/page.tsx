@@ -69,6 +69,7 @@ export default function ProjectPage() {
   const [durationMin, setDurationMin] = useState("10");
   const [cliffMin, setCliffMin] = useState("0");
   const [revocable, setRevocable] = useState(true);
+  const [auditor, setAuditor] = useState("");
   const [batches, setBatches] = useState<BatchStatus[]>([]);
 
   const [mine, setMine] = useState<VestingInfo[] | null>(null);
@@ -125,7 +126,7 @@ export default function ProjectPage() {
     run("正在解密你的 cDEMO 余额…", async () => {
       const signer = await getSigner();
       const h = await tokenAt().confidentialBalanceOf(await signer.getAddress());
-      const [v] = await userDecrypt(signer, [{ handle: h, contractAddress: TOKEN.address }]);
+      const [v] = await userDecrypt(signer, [{ handle: h, contractAddress: TOKEN.address }], setBusy);
       setCBal({ handle: h, value: fmt(v) });
     });
 
@@ -150,6 +151,7 @@ export default function ProjectPage() {
       const cliff = Math.round(+cliffMin * 60);
       if (cliff > duration) throw new Error("cliff 不能长于总时长");
       const revoker = revocable ? me : "0x0000000000000000000000000000000000000000";
+      const auditorAddr = auditor.trim() ? getAddress(auditor.trim()) : "0x0000000000000000000000000000000000000000";
 
       const chunks: Plan[][] = [];
       for (let i = 0; i < parsed.plans.length; i += BATCH_SIZE) chunks.push(parsed.plans.slice(i, i + BATCH_SIZE));
@@ -167,7 +169,7 @@ export default function ProjectPage() {
           const enc = await encryptU64(FACTORY.address, me, chunks[i].map((p) => p.amount));
           const plans = chunks[i].map((p, k) => ({
             encryptedAmount: enc.handles[k],
-            initArgs: encodeInitArgs(p.beneficiary, start, duration, cliff, revoker),
+            initArgs: encodeInitArgs(p.beneficiary, start, duration, cliff, revoker, auditorAddr),
           }));
           update(i, { state: "signing" });
           setBusy(`第 ${i + 1}/${chunks.length} 批：请在钱包中确认交易…`);
@@ -281,6 +283,19 @@ export default function ProjectPage() {
                 允许我撤销未解锁部分
               </label>
             </div>
+            <div className="row" style={{ marginTop: 12 }}>
+              <label style={{ flex: 1 }}>
+                审计员地址（可选，只读，能解密这一批所有钱包的额度）
+                <input
+                  value={auditor}
+                  onChange={(e) => setAuditor(e.target.value)}
+                  placeholder="0x…，留空表示不设审计员"
+                  spellCheck={false}
+                  className="mono"
+                />
+              </label>
+            </div>
+            {auditor.trim() && !isAddress(auditor.trim()) && <p className="status err">审计员地址格式不对。</p>}
 
             {parsed.errors.length > 0 && (
               <ul className="status err">
@@ -293,12 +308,19 @@ export default function ProjectPage() {
             <p className="hint" style={{ marginTop: 12 }}>
               {parsed.plans.length} 个受益人，合计 {fmt(total)} cDEMO，分 {nBatches} 笔交易；
               时长 {fmtDuration(Math.round(+durationMin * 60) || 0)}
-              {parsed.merged ? `，合并了 ${parsed.merged} 条重复地址` : ""}。
+              {parsed.merged ? `，合并了 ${parsed.merged} 条重复地址` : ""}
+              {auditor.trim() && isAddress(auditor.trim()) ? `；审计员 ${short(auditor.trim())}` : ""}。
             </p>
 
             <button
               className="btn"
-              disabled={!!busy || !isOp || parsed.plans.length === 0 || parsed.errors.length > 0}
+              disabled={
+                !!busy ||
+                !isOp ||
+                parsed.plans.length === 0 ||
+                parsed.errors.length > 0 ||
+                (!!auditor.trim() && !isAddress(auditor.trim()))
+              }
               onClick={create}
               style={{ marginTop: 8 }}
             >
